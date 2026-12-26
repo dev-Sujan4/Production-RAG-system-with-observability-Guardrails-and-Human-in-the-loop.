@@ -34,7 +34,7 @@ def retrieve(s):
         if prior_questions
         else s["question"]
     )
-    hits = search(p.tenant, embed(query), p.groups, p.subject)
+    hits = search(p.tenant, query, p.groups, p.subject)
     hits = [h for h in hits if h["score"] >= settings().min_relevance]
     sources = [
         {

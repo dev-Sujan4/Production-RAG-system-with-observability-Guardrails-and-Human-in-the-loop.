@@ -1,6 +1,6 @@
-# Atlas Enterprise RAG
+# Enterprise RAG
 
-Atlas is a single-workspace demo for asking questions about a document library. It uses retrieval-augmented generation (RAG) to find relevant passages and return answers with source excerpts. The browser UI includes chat, a document library, approval review, and workspace metrics.
+This single-workspace demo uses retrieval-augmented generation (RAG) to answer questions about a document library and cite relevant passages. The browser UI includes chat, a document library, approval review, and workspace metrics.
 
 **Run this demo locally with non-sensitive documents.** Every request to a route that uses `Depends(principal)` receives the same demo identity with administrator access. See [what needs to change before deployment](#before-deployment).
 
@@ -52,7 +52,7 @@ Point `DATABASE_URL` at the database you want to initialize before running the f
 
 | URL | What it shows |
 | --- | --- |
-| [127.0.0.1:8000](http://127.0.0.1:8000/) | Atlas workspace |
+| [127.0.0.1:8000](http://127.0.0.1:8000/) | Knowledge workspace |
 | [/api/docs](http://127.0.0.1:8000/api/docs) | Interactive API documentation |
 | [/health/live](http://127.0.0.1:8000/health/live) | The app is responding |
 | [/health/ready](http://127.0.0.1:8000/health/ready) | The app can run a simple PostgreSQL query |
@@ -64,7 +64,7 @@ If Uvicorn reports `Attribute "main" not found`, check that the launch target is
 The browser sends the file to S3 and then calls `POST /api/documents/complete`. That completion route is missing from the API, so use the worker directly after uploading for this demo. Run the following in another PowerShell window from the repository root while the server is running. This creates a sample document and indexes it in the configured services.
 
 ```powershell
-Set-Content -Path .\demo-notes.txt -Value 'The Atlas demo runs every Friday at 10 a.m.' -Encoding ascii
+Set-Content -Path .\demo-notes.txt -Value 'The demo runs every Friday at 10 a.m.' -Encoding ascii
 
 $upload = Invoke-RestMethod -Method Post -Uri 'http://127.0.0.1:8000/api/documents/uploads' `
     -ContentType 'application/json' -Body (@{ filename = 'demo-notes.txt' } | ConvertTo-Json)
@@ -76,7 +76,7 @@ $key = "tenants/demo-workspace/incoming/$($upload.document_id)/v1.txt"
 .\.venv\Scripts\python.exe -c "import sys; from worker.ingest import process_s3_key; process_s3_key(sys.argv[1])" $key
 ```
 
-Refresh the **Documents** tab and check that `demo-notes.txt` is `ready`. In **Knowledge chat**, ask **When does the Atlas demo run?** The answer should cite the sample document once its vectors are available to search.
+Refresh the **Documents** tab and check that `demo-notes.txt` is `ready`. In **Knowledge chat**, ask **When does the demo run?** The answer should cite the sample document once its vectors are available to search.
 
 ## How it works
 

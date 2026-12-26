@@ -1,9 +1,15 @@
 // Simple single-workspace UI. No login, tokens, or user accounts.
 const $=id=>document.getElementById(id);
 // Single-workspace conversation identifier, not an authentication token.
-let conversationId=sessionStorage.getItem('atlas_conversation_id')||crypto.randomUUID();
-sessionStorage.setItem('atlas_conversation_id',conversationId);
-$('newChat').onclick=()=>{conversationId=crypto.randomUUID();sessionStorage.setItem('atlas_conversation_id',conversationId);$('messages').replaceChildren();toast('Started a new conversation')};
+const conversationStorageKey = 'rag_conversation_id';
+const conversationKeys = Object.keys(sessionStorage).filter(key => key.endsWith('_conversation_id'));
+const previousConversationKey = conversationKeys.length === 1 ? conversationKeys[0] : conversationStorageKey;
+let conversationId = sessionStorage.getItem(conversationStorageKey)
+  || sessionStorage.getItem(previousConversationKey)
+  || crypto.randomUUID();
+sessionStorage.setItem(conversationStorageKey, conversationId);
+if (previousConversationKey !== conversationStorageKey) sessionStorage.removeItem(previousConversationKey);
+$('newChat').onclick=()=>{conversationId=crypto.randomUUID();sessionStorage.setItem(conversationStorageKey,conversationId);$('messages').replaceChildren();toast('Started a new conversation')};
 
 const toast=msg=>{const el=$('toast');el.textContent=msg;el.style.display='block';setTimeout(()=>el.style.display='none',4000)};
 const api=async(path,options={})=>{const res=await fetch(path,{...options,headers:{'Content-Type':'application/json',...(options.headers||{})}});const data=await res.json();if(!res.ok)throw Error(data.detail||'Request failed');return data};
